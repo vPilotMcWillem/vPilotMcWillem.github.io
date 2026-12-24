@@ -309,12 +309,12 @@
 
   <section class="step">
     <h2><!-- icon:key --><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="sync-i4-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16243F"/><stop offset="1" stop-color="#0A0F1C"/></linearGradient><linearGradient id="sync-i4-rt" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0FB5E8"/><stop offset="1" stop-color="#3D8BFF"/></linearGradient><filter id="sync-i4-gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="sync-i4-c"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#sync-i4-c)"><rect width="512" height="512" fill="url(#sync-i4-bg)"/><circle cx="176" cy="336" r="84" fill="none" stroke="#EDFAFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" filter="url(#sync-i4-gl)"/><path d="M238 274 L410 102 M338 174 L392 228 M396 116 L436 156" fill="none" stroke="url(#sync-i4-rt)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" filter="url(#sync-i4-gl)"/></g><rect x="1.5" y="1.5" width="509" height="509" rx="110" fill="none" stroke="#2C4170" stroke-width="3"/></svg><!-- /icon -->Step 3 · Load your key</h2>
-    <p>Get a free API key at <a href="https://airlabs.co/" target="_blank" rel="noopener" style="color:var(--link)">airlabs.co</a> and save it in a text file.
-       Open <a href="https://dispatch.simbrief.com/" target="_blank" rel="noopener" style="color:var(--link)">dispatch.simbrief.com</a>,
-       click <strong>Load key</strong> in the toolbar at the bottom right and pick that file. You do this once.</p>
-    <p data-os="mac" hidden><strong>Make the file on a Mac:</strong> open <em>TextEdit</em>, choose <em>New Document</em>, then <strong>Format → Make Plain Text</strong>. Paste your key, nothing else, and save it as <em>apikey.txt</em>. <strong>It must be .txt: an .rtf file does not work.</strong></p>
-    <p data-os="win"><strong>Make the file on Windows:</strong> open <em>Notepad</em>, paste your key, nothing else, and save it as <em>apikey.txt</em>. <strong>It must be .txt: an .rtf file does not work.</strong></p>
-    <p data-os="linux" hidden><strong>Make the file on Linux:</strong> open a text editor, paste your key, nothing else, and save it as <em>apikey.txt</em>.</p>
+    <p>Get a free API key at <a href="https://airlabs.co/" target="_blank" rel="noopener" style="color:var(--link)">airlabs.co</a> and copy it. Log in to <a href="https://dispatch.simbrief.com/" target="_blank" rel="noopener" style="color:var(--link)">SimBrief</a>. You do this once.</p>
+    <label for="sync-key" style="display:block;font-weight:600;margin-bottom:6px">Paste your AirLabs key</label>
+    <input id="sync-key" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;height:44px;box-sizing:border-box;padding:0 12px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#111;font:16px ui-monospace,Menlo,Consolas,monospace">
+    <div class="row"><button class="btn" id="sync-key-go" type="button">Save key and open SimBrief</button></div>
+    <p id="sync-key-status" role="status" style="margin-top:12px;color:var(--text)" hidden></p>
+    <p style="margin-top:12px">Your key goes straight to SimBrief in your own browser, not to this website. Updating? Your key is still there: skip this step. You can also click <strong>Load key</strong> in the toolbar at the bottom right of SimBrief, and paste it or choose your <em>apikey.ini</em>.</p>
     <p data-way="safari" hidden><strong>No toolbar on SimBrief, or a triangle ⚠ on the Userscripts icon?</strong> Click the icon there too, choose <strong>Always Allow on This Website</strong> and reload the page.</p>
   </section>
 
@@ -738,6 +738,27 @@ document.querySelectorAll(".panel").forEach(function (panel) {
 // ---- TarmacSync ----
 (function () {
 
+// Step 3: opens SimBrief and gives the key straight to TarmacSync in that tab (postMessage). It is never in an address or on a server.
+(function () {
+  var SIMBRIEF = "https://dispatch.simbrief.com", field = document.getElementById("sync-key"), status = document.getElementById("sync-key-status"), key = "", timer;
+  function say(text) { status.hidden = false; status.textContent = text; }
+  function send() {
+    var text = field.value.trim(), m = /api[_-]?key\s*[:=]\s*(\S+)/i.exec(text);
+    key = m ? m[1] : text;
+    if (!key || /\s/.test(key)) { say(key ? "A key has no spaces. Paste only the key." : "Paste your key first."); field.focus(); return; }
+    if (!window.open(SIMBRIEF + "/", "tsync-simbrief")) { say("Your browser blocked the new tab. Allow pop-ups for this page and click again."); return; }
+    say("SimBrief opens in a new tab. Not logged in yet? Log in there and leave this page open.");
+    clearTimeout(timer);
+    timer = setTimeout(function () { say("No answer from TarmacSync yet. Is step 2 done, and are you logged in to SimBrief? Then reload the SimBrief tab, or click Load key there and paste your key."); }, 20000);
+  }
+  document.getElementById("sync-key-go").addEventListener("click", send);
+  field.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+  window.addEventListener("message", function (e) {
+    if (e.origin !== SIMBRIEF || !e.data || !key) return;
+    if (e.data.type === "tsync-ready") e.source.postMessage({ type: "tsync-key", key: key }, SIMBRIEF);
+    if (e.data.type === "tsync-key-saved") { clearTimeout(timer); key = field.value = ""; say("\u2713 Your key is saved in SimBrief."); }
+  });
+})();
 // The visitor's browser: brands where the browser gives them (Chrome, Edge, Opera), else its user agent (Safari, Firefox).
 var UA = navigator.userAgent, BRANDS = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map(function (b) { return b.brand; }).join(" ");
 var SAFARI = !BRANDS && /Safari\//.test(UA) && /Version\//.test(UA) && !/Chrome|Chromium|CriOS|FxiOS|EdgA?|EdgiOS|OPR|Android/.test(UA);
