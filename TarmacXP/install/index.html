@@ -287,17 +287,17 @@
   <section class="step">
     <h2><!-- icon:sync --><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="sync-i3-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16243F"/><stop offset="1" stop-color="#0A0F1C"/></linearGradient><linearGradient id="sync-i3-rt" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0FB5E8"/><stop offset="1" stop-color="#3D8BFF"/></linearGradient><filter id="sync-i3-gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/><feComponentTransfer result="b"><feFuncA type="linear" slope="1.7" intercept="-.5"/></feComponentTransfer><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><clipPath id="sync-i3-c"><rect width="512" height="512" rx="112"/></clipPath><radialGradient id="sync-i3-fd" cx="256" cy="256" r="256" gradientUnits="userSpaceOnUse"><stop offset=".75" stop-color="#fff"/><stop offset=".97" stop-color="#000"/></radialGradient><filter id="sync-i3-ko" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="8"/></filter><filter id="sync-i3-sf"><feGaussianBlur stdDeviation=".6"/></filter><mask id="sync-i3-m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="url(#sync-i3-fd)"/><g filter="url(#sync-i3-ko)"><g filter="url(#sync-i3-gl)"><rect x="140" y="100" width="232" height="330" rx="30" fill="none" stroke="#EDFAFF" stroke-width="26"/><rect x="196" y="74" width="120" height="56" rx="18" fill="#EDFAFF"/><polyline points="200,370 236,286 296,250 312,170" fill="none" stroke="url(#sync-i3-rt)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="200" cy="370" r="17" fill="#FFB323"/><circle cx="236" cy="286" r="12" fill="#EDFAFF"/><circle cx="296" cy="250" r="12" fill="#EDFAFF"/><circle cx="312" cy="170" r="17" fill="#FFB323"/></g></g></mask></defs><g clip-path="url(#sync-i3-c)"><rect width="512" height="512" fill="url(#sync-i3-bg)"/><g mask="url(#sync-i3-m)" opacity=".9"><g filter="url(#sync-i3-sf)"><path d="M0 560 C 140 288, 265 145, 560 110" fill="none" stroke="#FFB323" stroke-width="12"/><path d="M140 560 C 140 372, 335 285, 560 250" fill="none" stroke="#FFB323" stroke-width="12"/></g></g><g filter="url(#sync-i3-gl)"><rect x="140" y="100" width="232" height="330" rx="30" fill="none" stroke="#EDFAFF" stroke-width="26"/><rect x="196" y="74" width="120" height="56" rx="18" fill="#EDFAFF"/><polyline points="200,370 236,286 296,250 312,170" fill="none" stroke="url(#sync-i3-rt)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="200" cy="370" r="17" fill="#FFB323"/><circle cx="236" cy="286" r="12" fill="#EDFAFF"/><circle cx="296" cy="250" r="12" fill="#EDFAFF"/><circle cx="312" cy="170" r="17" fill="#FFB323"/></g></g></svg><!-- /icon -->Step 2 · Install TarmacSync</h2>
     <p data-way="tm">Click the button. Tampermonkey opens a page – press <strong>Install</strong>.</p>
-    <p data-way="safari" hidden>Do these clicks now, <strong>before</strong> you go to the next step. Do not reload this page.</p>
+    <p data-way="safari" hidden>Click the button. You stay on this page and see what to click.</p>
     <p><strong>Did you use RFD (RealFlight Dispatcher), the old version?</strong> Remove it first: Tampermonkey icon → <em>Dashboard</em> → the bin at <em>RFD - RealFlight Dispatcher</em>. Your key and settings stay. If it is still there, TarmacSync tells you on SimBrief and switches its buttons off.</p>
     <div class="row">
       <a id="sync-install" class="btn" href="https://raw.githubusercontent.com/vPilotMcWillem/TarmacSync/main/TarmacSync.user.js">Install TarmacSync</a>
     </div>
     <div class="note" id="sync-safari-go" role="status" tabindex="-1" hidden>
-      <strong>At the top of Safari:</strong>
+      <strong>Ready. Now, at the top of Safari:</strong>
       <ol>
         <li>Click the Userscripts icon <strong>&lt;/&gt;</strong> next to the address bar.</li>
         <li>Is there a <strong>small warning triangle ⚠</strong> on the icon? Safari then asks for permission: choose <strong>Always Allow on This Website</strong> and click the icon again.</li>
-        <li><strong>Important:</strong> click the <strong>yellow bar</strong> in the small window:<span style="display:block;max-width:420px;margin:8px 0;padding:8px 12px;background:#F2EE5A;color:#3A3A20;text-align:center;border-radius:4px">Userscript Detected: <u>Click to install</u></span>No yellow bar, only “No matched userscripts”? Click step 1 and then step 2 on this page, and click the icon again.</li>
+        <li><strong>Important:</strong> click the <strong>yellow bar</strong> in the small window:<span style="display:block;max-width:420px;margin:8px 0;padding:8px 12px;background:#F2EE5A;color:#3A3A20;text-align:center;border-radius:4px">Userscript Detected: <u>Click to install</u></span>No yellow bar, only “No matched userscripts”? Click <strong>Install TarmacSync</strong> again, and then the icon.</li>
         <li><strong>Scroll down</strong> in that window and click <strong>Install</strong>.</li>
       </ol>
       <a href="/TarmacXP/install/brand/safari_install.png" target="_blank" rel="noopener"><img src="/TarmacXP/install/brand/safari_install.png" width="1520" height="790" style="width:100%;height:auto;border-radius:8px;display:block" alt="1: Always Allow on This Website. 2: the yellow bar, Userscript Detected, Click to install. 3: scroll down and click Install"></a>
@@ -307,7 +307,7 @@
       <p style="margin-top:8px">Open the Tampermonkey icon → <em>Utilities</em> → <em>Install from URL</em> and paste:</p>
       <p><code id="sync-url">https://raw.githubusercontent.com/vPilotMcWillem/TarmacSync/main/TarmacSync.user.js</code></p>
       <button class="btn secondary" id="sync-copy" type="button">Copy link</button>
-      <p data-way="safari" hidden style="margin-top:12px">Safari has no prompt to install? Check that Userscripts is ticked in <em>Settings</em> → <em>Extensions</em> and allowed on this website, then open step 2 again.</p>
+      <p data-way="safari" hidden style="margin-top:12px">Safari has no prompt to install? Check that Userscripts is ticked in <em>Settings</em> → <em>Extensions</em> and allowed on this website, then click the button again.</p>
       <p style="margin-top:12px">Also make sure Developer Mode / "Allow User Scripts" is on in your browser's extension page (Chrome, Edge, Opera).</p>
     </details>
   </section>
@@ -442,7 +442,7 @@
     </div>
     <div id="tx-versions" aria-label="Versions">
       <strong>A problem? Send this:</strong>
-      <span id="tx-version-line">Installer 1.2</span>
+      <span id="tx-version-line">Installer 1.3</span>
       <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
     </div>
   </footer>
@@ -507,7 +507,6 @@ window.TXshow = function (p) {
     panel.hidden = !me;
     document.getElementById(card.id.replace("card-", "intro-")).hidden = !me;
   });
-  if (window.TXaddress) window.TXaddress();
 };
 document.querySelectorAll(".open").forEach(function (o) {
   var p = o.closest(".card").id.replace("card-", "");
@@ -522,13 +521,13 @@ if (document.getElementById("card-" + start)) document.querySelector("main").cla
 document.querySelectorAll(".panel").forEach(function (panel) {
   var steps = [].slice.call(panel.querySelectorAll(".step"));
   function go(n, focus) {
+    if (window.TXleave) window.TXleave();
     steps.forEach(function (step, i) {
       step.classList.toggle("wait", i !== n);
       step.classList.toggle("passed", i < n);
       var h = step.querySelector("h2");
       if (i === n) { h.removeAttribute("role"); h.tabIndex = -1; } else { h.setAttribute("role", "button"); h.tabIndex = 0; }
     });
-    if (window.TXaddress) window.TXaddress();
     if (focus) { var h = steps[n].querySelector("h2"); h.focus({ preventScroll: true }); steps[n].scrollIntoView({ block: "nearest" }); }
   }
   steps.forEach(function (step, i) {
@@ -778,22 +777,22 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
   var way = SAFARI || (os === "mac" && !ON_MAC) ? "safari" : "tm";
   document.querySelectorAll("[data-way]").forEach(function (e) { e.hidden = e.getAttribute("data-way") !== way; });
 }
-// Safari: Userscripts installs from an address that ends in .user.js. As long as step 2 is open, the address bar has the address
-// of the script (it is on this website too) and this page stays in view with what to click. No button to forget.
-window.TXaddress = function () {
-  var SCRIPT = "/TarmacSync/TarmacSync.user.js", there = location.pathname === SCRIPT;
+// Safari: Userscripts installs from an address that ends in .user.js. The address of the script goes in the address bar
+// (it is on this website too), this page stays in view with what to click.
+(function () {
+  var button = document.getElementById("sync-install"), go = document.getElementById("sync-safari-go"), SCRIPT = "/TarmacSync/TarmacSync.user.js";
   if (!SAFARI || location.hostname !== "vpilotmcwillem.github.io") return;
-  var step = document.getElementById("sync-install").closest(".step");
-  var want = !document.getElementById("panel-sync").hidden && !step.classList.contains("wait");
-  document.getElementById("sync-safari-go").hidden = false;
-  document.getElementById("sync-install").parentNode.style.display = "none";
-  if (want && !there) history.pushState({ script: true }, "", SCRIPT);
-  if (!want && there) history.back();
-};
-window.TXaddress();
+  button.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (location.pathname !== SCRIPT) history.pushState({ script: true }, "", SCRIPT);
+    go.hidden = false; go.focus();
+  });
+  window.TXleave = function () { if (location.pathname === SCRIPT) history.back(); };   // on to the next step: the page's own address again
+  window.addEventListener("popstate", function () { go.hidden = location.pathname !== SCRIPT; });
+})();
 // The versions for a problem report. The tools are read from their own published files, so this line is never behind.
 (function () {
-  var INSTALLER = "1.2", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var INSTALLER = "1.3", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
   var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
   var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
   var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
