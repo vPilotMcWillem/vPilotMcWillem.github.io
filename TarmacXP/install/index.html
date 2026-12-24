@@ -442,12 +442,16 @@
     </div>
     <div id="tx-versions" aria-label="Versions">
       <strong>A problem? Send this:</strong>
-      <span id="tx-version-line">Installer 1.5</span>
+      <span id="tx-version-line">Installer 1.6</span>
       <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
     </div>
   </footer>
 </main>
 <script>
+// Chrome and Brave can refuse to write a .cfg file. Only the SkunkCrafts Updater needs it, so the rest is installed and the page says so.
+window.TXskipped = false;
+window.TXrefused = function (e, name) { var no = e instanceof TypeError && /\.cfg$/i.test(name); if (no) window.TXskipped = true; return no; };
+window.TXnote = function () { return window.TXskipped ? " Your browser did not allow the file for the SkunkCrafts Updater. To use that updater, unpack the zip file once." : ""; };
 // Stap 1: kies de X-Plane-map een keer; de pagina kijkt wat er al staat.
 (function () {
   var button = document.getElementById("tx-choose"), status = document.getElementById("tx-status");
@@ -614,7 +618,10 @@ document.querySelectorAll(".panel").forEach(function (panel) {
     var parts = file.path.split("/"), name = parts.pop(), dir = root;
     for (var part of parts) dir = await dir.getDirectoryHandle(part, { create: true });
     if (KEEP.indexOf(file.path) >= 0 && await has(dir, name, "file")) return false;
-    var out = await (await dir.getFileHandle(name, { create: true })).createWritable();
+    var handle;
+    try { handle = await dir.getFileHandle(name, { create: true }); }
+    catch (e) { if (window.TXrefused(e, name)) return; throw e; }
+    var out = await handle.createWritable();
     await out.write(file.data);
     await out.close();
     return true;
@@ -626,7 +633,7 @@ document.querySelectorAll(".panel").forEach(function (panel) {
     catch (e) { if (e.name !== "AbortError") { manual.hidden = false; say("The browser could not open that folder. Use the zip file below."); } return; }
     button.disabled = true;
     try {
-      say("Checking the folder…");
+      window.TXskipped = false; say("Checking the folder…");
       await check(root);
       say("Downloading TarmacView…");
       var r = await fetch(ZIP, { cache: "no-cache" });
@@ -634,7 +641,7 @@ document.querySelectorAll(".panel").forEach(function (panel) {
       var files = await unzip(await r.arrayBuffer()), kept = 0;
       for (var i = 0; i < files.length; i++) { say("Installing " + (i + 1) + " of " + files.length + "…"); if (!await write(root, files[i])) kept++; }
       if (window.TXscan) window.TXscan(); say("Done ✓ TarmacView is installed." + (kept ? " Your own settings and log were kept." : "") +
-          " Start X-Plane 12, or choose Plugins → FlyWithLua → Reload all Lua script files.");
+          " Start X-Plane 12, or choose Plugins → FlyWithLua → Reload all Lua script files." + window.TXnote());
     } catch (e) {
       console.error(e);
       manual.hidden = false;
@@ -724,7 +731,10 @@ document.querySelectorAll(".panel").forEach(function (panel) {
   async function write(root, file) {
     var parts = file.path.split("/"), name = parts.pop(), dir = root;
     for (var part of parts) dir = await dir.getDirectoryHandle(part, { create: true });
-    var out = await (await dir.getFileHandle(name, { create: true })).createWritable();
+    var handle;
+    try { handle = await dir.getFileHandle(name, { create: true }); }
+    catch (e) { if (window.TXrefused(e, name)) return; throw e; }
+    var out = await handle.createWritable();
     await out.write(file.data);
     await out.close();
   }
@@ -735,14 +745,14 @@ document.querySelectorAll(".panel").forEach(function (panel) {
     catch (e) { if (e.name !== "AbortError") { manual.hidden = false; say("The browser could not open that folder. Use the zip file below."); } return; }
     button.disabled = true;
     try {
-      say("Checking the folder…");
+      window.TXskipped = false; say("Checking the folder…");
       await check(root);
       say("Downloading TarmacSync…");
       var r = await fetch(ZIP, { cache: "no-cache" });
       if (!r.ok) throw fail("The plugin could not be downloaded. Try again later. Nothing has been changed.");
       var files = await unzip(await r.arrayBuffer());
       for (var i = 0; i < files.length; i++) { say("Installing " + (i + 1) + " of " + files.length + "…"); await write(root, files[i]); }
-      if (window.TXscan) window.TXscan(); say("Done ✓ TarmacSync is installed. Start X-Plane and open Plugins → TarmacSync → Settings.");
+      if (window.TXscan) window.TXscan(); say("Done ✓ TarmacSync is installed. Start X-Plane and open Plugins → TarmacSync → Settings." + window.TXnote());
     } catch (e) {
       console.error(e);
       manual.hidden = false;
@@ -799,7 +809,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
 })();
 // The versions for a problem report. The tools are read from their own published files, so this line is never behind.
 (function () {
-  var INSTALLER = "1.5", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var INSTALLER = "1.6", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
   var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
   var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
   var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
@@ -811,7 +821,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
     nameZip("TarmacView", found.view);
   }
   function read(name, url, pattern) {
-    fetch(url).then(function (r) { return r.ok ? r.text() : ""; }).then(function (s) { var v = pattern.exec(s); if (v) { found[name] = v[1]; show(); } }).catch(function () {});
+    fetch(url, { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (s) { var v = pattern.exec(s); if (v) { found[name] = v[1]; show(); } }).catch(function () {});
   }
   window.TXversions = show;
   // The version is in the name of a downloaded zip.
@@ -908,7 +918,10 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
   async function write(root, file) {
     var parts = file.path.split("/"), name = parts.pop(), dir = root;
     for (var part of parts) dir = await dir.getDirectoryHandle(part, { create: true });
-    var out = await (await dir.getFileHandle(name, { create: true })).createWritable();
+    var handle;
+    try { handle = await dir.getFileHandle(name, { create: true }); }
+    catch (e) { if (window.TXrefused(e, name)) return; throw e; }
+    var out = await handle.createWritable();
     await out.write(file.data);
     await out.close();
   }
@@ -919,7 +932,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
     catch (e) { if (e.name !== "AbortError") { manual.hidden = false; say("The browser could not open that folder. Use the zip file below."); } return; }
     button.disabled = true;
     try {
-      say("Checking the folder…");
+      window.TXskipped = false; say("Checking the folder…");
       await check(root);
       say("Downloading TarmacPilot…");
       var r = await fetch(ZIP, { cache: "no-cache" });
@@ -930,7 +943,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
       for (var part of TARGET.split("/").filter(Boolean)) dir = await dir.getDirectoryHandle(part);
       old = await has(dir, "PI_ACTaxi.py", "file");
       if (window.TXscan) window.TXscan(); say("Done ✓ TarmacPilot is installed. Start X-Plane 12, then choose Plugins → TarmacPilot." +
-          (old ? " Remove the old PI_ACTaxi.py from PythonPlugins first, or both plugins would steer at the same time." : ""));
+          (old ? " Remove the old PI_ACTaxi.py from PythonPlugins first, or both plugins would steer at the same time." : "") + window.TXnote());
     } catch (e) {
       console.error(e);
       manual.hidden = false;
