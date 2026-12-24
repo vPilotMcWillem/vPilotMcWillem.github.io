@@ -442,7 +442,7 @@
     </div>
     <div id="tx-versions" aria-label="Versions">
       <strong>A problem? Send this:</strong>
-      <span id="tx-version-line">Installer 1.3</span>
+      <span id="tx-version-line">Installer 1.4</span>
       <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
     </div>
   </footer>
@@ -507,11 +507,18 @@ window.TXshow = function (p) {
     panel.hidden = !me;
     document.getElementById(card.id.replace("card-", "intro-")).hidden = !me;
   });
+  if (window.TXversions) window.TXversions();
 };
 document.querySelectorAll(".open").forEach(function (o) {
   var p = o.closest(".card").id.replace("card-", "");
   o.addEventListener("click", function () { document.querySelector("main").classList.add("chosen"); });
   o.addEventListener("click", function () { window.TXshow(p); });
+  o.addEventListener("click", function () {   // the address names the chosen tool too
+    function name() { history.replaceState(history.state, "", "/TarmacXP/install/?p=" + p); }
+    if (location.hostname !== "vpilotmcwillem.github.io") return;
+    if (!/\.user\.js$/.test(location.pathname)) name();
+    else if (p !== "sync") { window.addEventListener("popstate", name, { once: true }); window.TXleave(); }
+  });
   o.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.click(); } });
 });
 var start = new URLSearchParams(location.search).get("p");
@@ -792,17 +799,19 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
 })();
 // The versions for a problem report. The tools are read from their own published files, so this line is never behind.
 (function () {
-  var INSTALLER = "1.3", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var INSTALLER = "1.4", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
   var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
   var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
   var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
-  function show() {
-    line.textContent = ["Installer " + INSTALLER, found.script && "Latest Sync script " + found.script, found.plugin && "Latest Sync plugin " + found.plugin,
-      found.view && "Latest View " + found.view, browser + ", " + system].filter(Boolean).join("\n");
+  function show() {   // only the tool that is chosen on the left
+    var sync = !document.getElementById("panel-sync").hidden, view = !document.getElementById("panel-view").hidden;
+    line.textContent = ["Installer " + INSTALLER, sync && found.script && "Latest Sync script " + found.script, sync && found.plugin && "Latest Sync plugin " + found.plugin,
+      view && found.view && "Latest View " + found.view, browser + ", " + system].filter(Boolean).join("\n");
   }
   function read(name, url, pattern) {
     fetch(url).then(function (r) { return r.ok ? r.text() : ""; }).then(function (s) { var v = pattern.exec(s); if (v) { found[name] = v[1]; show(); } }).catch(function () {});
   }
+  window.TXversions = show;
   show();
   read("script", "/TarmacSync/TarmacSync.user.js", /@version\s+(\S+)/);
   read("plugin", "/TarmacSync/depot-tarmacsync/skunkcrafts_updater.cfg", /^version\|(\S+)/m);
