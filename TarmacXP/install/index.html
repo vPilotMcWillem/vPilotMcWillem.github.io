@@ -91,6 +91,11 @@
   .step.passed h2::after { content:"✓"; margin-left:auto; }
   .step.have.passed h2::after { margin-left:0; }
   .nextrow { margin-top:16px; }
+  #tx-versions { margin-left:auto; flex:none; width:230px; box-sizing:border-box; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:.75rem; line-height:1.45; color:var(--muted); }
+  #tx-versions strong { display:block; color:var(--text); }
+  #tx-version-line { display:block; white-space:pre-line; -webkit-user-select:all; user-select:all; }
+  #tx-version-copy { min-height:0; padding:3px 10px; margin-top:6px; font-size:.75rem; }
+  @media (max-width:900px) { .support { flex-wrap:wrap; } #tx-versions { margin-left:0; width:100%; } }
   .step p { margin:0 0 12px; color:var(--muted); }
   .btn { display:inline-block; padding:12px 20px; background:linear-gradient(var(--accent),var(--accent-dark)); color:var(--text); text-decoration:none;
          border:0; border-radius:8px; font-family:inherit; font-size:1rem; line-height:1.5; font-weight:600; cursor:pointer; }
@@ -435,13 +440,13 @@
       <p><img class="dn" src="/TarmacXP/install/brand/fuel_icon.svg" alt="">TarmacXP is free, and I make it in my own time. If it helps you, would you consider a small donation? It is much appreciated, and it keeps the Tarmac tools going. Thank you!</p>
       <div class="pprow"><a class="pp btn" href="https://paypal.me/WillemvandenBerg" target="_blank" rel="noopener">Donate with PayPal</a><div class="legal"><p>TarmacPilot, TarmacSync and TarmacView are open source under the <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener" style="color:var(--link)">Mozilla Public License 2.0</a>.</p><p>TarmacView, TarmacSync and TarmacPilot are in the SkunkCrafts Updater, which keeps them up to date.</p></div></div>
     </div>
+    <div id="tx-versions" aria-label="Versions">
+      <strong>A problem? Send this:</strong>
+      <span id="tx-version-line">Installer 1.2</span>
+      <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
+    </div>
   </footer>
 </main>
-<section id="tx-versions" aria-label="Versions" style="max-width:900px;margin:24px auto;padding:14px 18px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.9rem;text-align:center">
-  <p style="margin:0 0 10px"><strong style="color:var(--text)">A problem?</strong> Put this line in your message:</p>
-  <p id="tx-version-line" style="margin:0 0 12px;color:var(--text);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">Installer 1.1</p>
-  <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
-</section>
 <script>
 // Stap 1: kies de X-Plane-map een keer; de pagina kijkt wat er al staat.
 (function () {
@@ -788,13 +793,13 @@ window.TXaddress = function () {
 window.TXaddress();
 // The versions for a problem report. The tools are read from their own published files, so this line is never behind.
 (function () {
-  var INSTALLER = "1.1", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var INSTALLER = "1.2", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
   var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
   var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
   var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
   function show() {
-    line.textContent = ["Installer " + INSTALLER, found.script && "latest TarmacSync script " + found.script, found.plugin && "latest TarmacSync plugin " + found.plugin,
-      found.view && "latest TarmacView " + found.view, browser, system].filter(Boolean).join(" \u00b7 ");
+    line.textContent = ["Installer " + INSTALLER, found.script && "Latest Sync script " + found.script, found.plugin && "Latest Sync plugin " + found.plugin,
+      found.view && "Latest View " + found.view, browser + ", " + system].filter(Boolean).join("\n");
   }
   function read(name, url, pattern) {
     fetch(url).then(function (r) { return r.ok ? r.text() : ""; }).then(function (s) { var v = pattern.exec(s); if (v) { found[name] = v[1]; show(); } }).catch(function () {});
