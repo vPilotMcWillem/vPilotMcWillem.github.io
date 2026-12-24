@@ -85,7 +85,7 @@
   main.chosen .card:not(.active) { opacity:.4; filter:grayscale(1); transition:opacity .15s; }
   main.chosen .card:not(.active):not(.off):hover, main.chosen .card:not(.active):not(.off):focus-within { opacity:1; filter:none; }
   .step.wait { opacity:.4; filter:grayscale(1); padding-top:10px; padding-bottom:10px; transition:opacity .15s; }
-  .step.wait > :not(h2) { display:none; }
+  .step.wait > :not(h2) { display:none !important; }
   .step.wait h2 { margin:0; cursor:pointer; }
   .step.wait:hover, .step.wait:focus-within { opacity:.8; }
   .step.passed h2::after { content:"✓"; margin-left:auto; }
@@ -437,6 +437,11 @@
     </div>
   </footer>
 </main>
+<section id="tx-versions" aria-label="Versions" style="max-width:900px;margin:24px auto;padding:14px 18px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:.9rem;text-align:center">
+  <p style="margin:0 0 10px"><strong style="color:var(--text)">A problem?</strong> Put this line in your message:</p>
+  <p id="tx-version-line" style="margin:0 0 12px;color:var(--text);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">Installer 1.1</p>
+  <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
+</section>
 <script>
 // Stap 1: kies de X-Plane-map een keer; de pagina kijkt wat er al staat.
 (function () {
@@ -781,6 +786,27 @@ window.TXaddress = function () {
   if (!want && there) history.back();
 };
 window.TXaddress();
+// The versions for a problem report. The tools are read from their own published files, so this line is never behind.
+(function () {
+  var INSTALLER = "1.1", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
+  var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
+  var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
+  function show() {
+    line.textContent = ["Installer " + INSTALLER, found.script && "latest TarmacSync script " + found.script, found.plugin && "latest TarmacSync plugin " + found.plugin,
+      found.view && "latest TarmacView " + found.view, browser, system].filter(Boolean).join(" \u00b7 ");
+  }
+  function read(name, url, pattern) {
+    fetch(url).then(function (r) { return r.ok ? r.text() : ""; }).then(function (s) { var v = pattern.exec(s); if (v) { found[name] = v[1]; show(); } }).catch(function () {});
+  }
+  show();
+  read("script", "/TarmacSync/TarmacSync.user.js", /@version\s+(\S+)/);
+  read("plugin", "/TarmacSync/depot-tarmacsync/skunkcrafts_updater.cfg", /^version\|(\S+)/m);
+  read("view", "/TarmacView/depot/release/TarmacView/skunkcrafts_updater.cfg", /^version\|(\S+)/m);
+  copy.addEventListener("click", function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(line.textContent).then(function () { copy.textContent = "Copied \u2713"; setTimeout(function () { copy.textContent = "Copy"; }, 2000); }, function () {});
+  });
+})();
 // Windows, Mac or Linux: the visitor's system is preselected (or ?os=win|mac|linux); only texts and links change.
 (function () {
   var buttons = { win: document.getElementById("sync-os-win"), mac: document.getElementById("sync-os-mac"), linux: document.getElementById("sync-os-linux") };
