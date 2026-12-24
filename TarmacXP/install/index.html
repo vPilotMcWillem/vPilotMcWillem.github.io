@@ -442,7 +442,7 @@
     </div>
     <div id="tx-versions" aria-label="Versions">
       <strong>A problem? Send this:</strong>
-      <span id="tx-version-line">Installer 1.4</span>
+      <span id="tx-version-line">Installer 1.5</span>
       <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
     </div>
   </footer>
@@ -799,7 +799,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
 })();
 // The versions for a problem report. The tools are read from their own published files, so this line is never behind.
 (function () {
-  var INSTALLER = "1.4", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var INSTALLER = "1.5", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
   var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
   var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
   var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
@@ -807,11 +807,18 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
     var sync = !document.getElementById("panel-sync").hidden, view = !document.getElementById("panel-view").hidden;
     line.textContent = ["Installer " + INSTALLER, sync && found.script && "Latest Sync script " + found.script, sync && found.plugin && "Latest Sync plugin " + found.plugin,
       view && found.view && "Latest View " + found.view, browser + ", " + system].filter(Boolean).join("\n");
+    nameZip("TarmacSync", found.plugin);
+    nameZip("TarmacView", found.view);
   }
   function read(name, url, pattern) {
     fetch(url).then(function (r) { return r.ok ? r.text() : ""; }).then(function (s) { var v = pattern.exec(s); if (v) { found[name] = v[1]; show(); } }).catch(function () {});
   }
   window.TXversions = show;
+  // The version is in the name of a downloaded zip.
+  function nameZip(tool, version) {
+    var a = version && document.querySelector('a[download][href$="/' + tool + '_XPlane.zip"]');
+    if (a) a.setAttribute("download", tool + "_XPlane_" + version + ".zip");
+  }
   show();
   read("script", "/TarmacSync/TarmacSync.user.js", /@version\s+(\S+)/);
   read("plugin", "/TarmacSync/depot-tarmacsync/skunkcrafts_updater.cfg", /^version\|(\S+)/m);
