@@ -328,6 +328,7 @@
     <p>The TarmacSync plugin shows your taxi route and flight in X-Plane. It needs the free
        <a href="https://xppython3.readthedocs.io/" target="_blank" rel="noopener" style="color:var(--link)">XPPython3</a> plugin. It works with the most common aircraft.</p>
     <div class="note">Works together with TarmacPilot: switch the taxi bar and the flight bar from the TarmacPilot settings (Integrations).</div>
+    <div class="note"><strong>Updating later goes faster with the SkunkCrafts Updater.</strong> It only downloads the files that changed. Get it here: <a href="https://updater.skunkcrafts.com/" target="_blank" rel="noopener" style="color:var(--link)">SkunkCrafts Updater</a>.</div>
     <p data-os="mac linux" hidden>Tested on Windows. Not tested yet on Mac and Linux: <a href="https://github.com/vPilotMcWillem/TarmacSync/issues/new/choose" target="_blank" rel="noopener" style="color:var(--link)">tell us how it goes</a>.</p>
     <div id="sync-xp-pick" hidden>
       <p>Close X-Plane first. The button installs into the X-Plane 12 folder you chose in step 1. Only TarmacSync's own files are written.</p>
@@ -442,7 +443,7 @@
     </div>
     <div id="tx-versions" aria-label="Versions">
       <strong>A problem? Send this:</strong>
-      <span id="tx-version-line">Installer 1.6</span>
+      <span id="tx-version-line">Installer 1.7</span>
       <button class="btn secondary" id="tx-version-copy" type="button">Copy</button>
     </div>
   </footer>
@@ -809,7 +810,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
 })();
 // The versions for a problem report. The tools are read from their own published files, so this line is never behind.
 (function () {
-  var INSTALLER = "1.6", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
+  var INSTALLER = "1.7", line = document.getElementById("tx-version-line"), copy = document.getElementById("tx-version-copy"), found = {};
   var m = /(Edg|OPR|Firefox|Chrome)\/([\d.]+)/.exec(UA.replace(/Chrome\/\S+(?=.*(Edg|OPR)\/)/, "")) || (SAFARI && /()Version\/([\d.]+)/.exec(UA));
   var browser = m ? (navigator.brave ? "Brave" : { Edg: "Edge", OPR: "Opera" }[m[1]] || m[1] || "Safari") + " " + m[2].split(".").slice(0, 2).join(".") : "other browser";
   var system = ON_MAC ? "Mac" : /win/i.test(UA) ? "Windows" : /android/i.test(UA) ? "Android" : /linux|x11|cros/i.test(UA) ? "Linux" : "other system";
