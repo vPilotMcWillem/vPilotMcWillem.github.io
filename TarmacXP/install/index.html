@@ -82,6 +82,15 @@
   .step h2 { display:flex; align-items:center; gap:12px; font-size:1.05rem; margin:0 0 10px; }
   .step h2 svg { width:40px; height:40px; flex:none; }
   .step.done { background:transparent; border-style:dashed; }
+  main.chosen .card:not(.active) { opacity:.4; filter:grayscale(1); transition:opacity .15s; }
+  main.chosen .card:not(.active):not(.off):hover, main.chosen .card:not(.active):not(.off):focus-within { opacity:1; filter:none; }
+  .step.wait { opacity:.4; filter:grayscale(1); padding-top:10px; padding-bottom:10px; transition:opacity .15s; }
+  .step.wait > :not(h2) { display:none; }
+  .step.wait h2 { margin:0; cursor:pointer; }
+  .step.wait:hover, .step.wait:focus-within { opacity:.8; }
+  .step.passed h2::after { content:"✓"; margin-left:auto; }
+  .step.have.passed h2::after { margin-left:0; }
+  .nextrow { margin-top:16px; }
   .step p { margin:0 0 12px; color:var(--muted); }
   .btn { display:inline-block; padding:12px 20px; background:linear-gradient(var(--accent),var(--accent-dark)); color:var(--text); text-decoration:none;
          border:0; border-radius:8px; font-family:inherit; font-size:1rem; line-height:1.5; font-weight:600; cursor:pointer; }
@@ -284,7 +293,6 @@
         <li>Click the Userscripts icon <strong>&lt;/&gt;</strong> next to the address bar. Does Safari ask? Choose <strong>Always Allow on This Website</strong> and click the icon again.</li>
         <li>Click the bar <strong>Click to install</strong>, then <strong>Install</strong>.</li>
       </ol>
-      <div class="row"><button class="btn" id="sync-safari-done" type="button">Done, go to step 3</button></div>
     </div>
     <details>
       <summary>Button does nothing?</summary>
@@ -485,11 +493,39 @@ window.TXshow = function (p) {
 };
 document.querySelectorAll(".open").forEach(function (o) {
   var p = o.closest(".card").id.replace("card-", "");
+  o.addEventListener("click", function () { document.querySelector("main").classList.add("chosen"); });
   o.addEventListener("click", function () { window.TXshow(p); });
-  o.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); window.TXshow(p); } });
+  o.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.click(); } });
 });
 var start = new URLSearchParams(location.search).get("p");
 window.TXshow(document.getElementById("card-" + start) ? start : "view");
+if (document.getElementById("card-" + start)) document.querySelector("main").classList.add("chosen");
+// One step at a time: the step you are at is open, the others are grey with only their title. A click on a title opens it.
+document.querySelectorAll(".panel").forEach(function (panel) {
+  var steps = [].slice.call(panel.querySelectorAll(".step"));
+  function go(n, focus) {
+    if (window.TXleave) window.TXleave();
+    steps.forEach(function (step, i) {
+      step.classList.toggle("wait", i !== n);
+      step.classList.toggle("passed", i < n);
+      var h = step.querySelector("h2");
+      if (i === n) { h.removeAttribute("role"); h.tabIndex = -1; } else { h.setAttribute("role", "button"); h.tabIndex = 0; }
+    });
+    if (focus) { var h = steps[n].querySelector("h2"); h.focus({ preventScroll: true }); steps[n].scrollIntoView({ block: "nearest" }); }
+  }
+  steps.forEach(function (step, i) {
+    var h = step.querySelector("h2");
+    h.style.outlineOffset = "4px";
+    h.addEventListener("click", function () { if (step.classList.contains("wait")) go(i, true); });
+    h.addEventListener("keydown", function (e) { if (step.classList.contains("wait") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(i, true); } });
+    if (i === steps.length - 1) return;
+    var row = document.createElement("div"), next = document.createElement("button");
+    row.className = "row nextrow"; next.type = "button"; next.className = "btn secondary next"; next.textContent = i === steps.length - 2 ? "Done" : "Done, next step";
+    next.addEventListener("click", function () { go(i + 1, true); });
+    row.appendChild(next); step.appendChild(row);
+  });
+  go(0, false);
+});
 // ---- TarmacView ----
 (function () {
 
@@ -713,7 +749,7 @@ function showWay(os) {     // Safari: Userscripts. Every other browser, also on 
     if (location.pathname !== SCRIPT) history.pushState({ script: true }, "", SCRIPT);
     go.hidden = false; go.focus();
   });
-  document.getElementById("sync-safari-done").addEventListener("click", function () { history.back(); });
+  window.TXleave = function () { if (location.pathname === SCRIPT) history.back(); };   // on to the next step: the page's own address again
   window.addEventListener("popstate", function () { go.hidden = location.pathname !== SCRIPT; });
 })();
 // Windows, Mac or Linux: the visitor's system is preselected (or ?os=win|mac|linux); only texts and links change.
